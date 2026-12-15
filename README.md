@@ -35,7 +35,7 @@ Pemrosesan dilakukan menggunakan Hadoop Distributed File System (HDFS), Hadoop M
 ## Struktur Folder
 
 ```text
-UAS_BigData_Kelompok5/
+<folder-proyek>/
 │
 ├── data/
 │   ├── nyc311.csv
@@ -127,14 +127,13 @@ Periksa status container:
 docker compose ps
 ```
 
-Proyek menggunakan enam container, yaitu:
+Proyek menggunakan enam container dalam satu jaringan Docker Compose:
 
-- `namenode`
-- `datanode`
-- `resourcemanager`
-- `nodemanager`
-- `spark-master`
-- `spark-worker`
+- `namenode` dan `datanode` untuk HDFS.
+- `resourcemanager` dan `nodemanager` untuk YARN.
+- `spark-master` dan `spark-worker` untuk klaster Spark standalone.
+
+Container Hadoop menggunakan image `apache/hadoop:3.4.2`, sedangkan Spark menggunakan image `spark:3.5.9-python3`. Worker Spark dikonfigurasi dengan 2 core dan memori 2 GB. Folder lokal `./data` dipasang pada NameNode sebagai `/data`, sedangkan `./jobs` dipasang sebagai `/opt/jobs` pada container Spark.
 
 Pastikan seluruh container berjalan dengan status `running`.
 
@@ -142,14 +141,14 @@ Pastikan seluruh container berjalan dengan status `running`.
 
 Buka alamat berikut melalui browser untuk memeriksa layanan:
 
-| Layanan | Alamat |
-|---|---|
-| HDFS NameNode | http://localhost:9870 |
-| YARN ResourceManager | http://localhost:8088 |
-| Spark Master | http://localhost:8080 |
-| Spark Worker | http://localhost:8081 |
+| Layanan | Alamat dari browser komputer host | Kegunaan |
+|---|---|---|
+| HDFS NameNode | http://localhost:9870 | Antarmuka web HDFS; periksa **Live Nodes = 1**. |
+| YARN ResourceManager | http://localhost:8088 | Memantau aplikasi dan job yang dijalankan melalui YARN. |
+| Spark Master | http://localhost:8080 | Memantau klaster Spark standalone. |
+| Spark Worker | http://localhost:8081 | Memantau worker Spark. |
 
-Pada halaman HDFS, pastikan bagian **Live Nodes** menunjukkan nilai 1.
+**Catatan alamat dan port:** `localhost` digunakan ketika membuka antarmuka web dari browser pada komputer yang menjalankan Docker. Komunikasi antarkontainer tidak menggunakan `localhost`, tetapi nama layanan pada jaringan Docker Compose. Karena itu, Spark mengakses HDFS melalui `hdfs://namenode:8020` dan terhubung ke Spark Master melalui `spark://spark-master:7077`. Port `7077` merupakan port koneksi Spark Master, bukan alamat antarmuka web. Port `8020` merupakan alamat layanan HDFS yang digunakan Spark, bukan halaman web. Dengan demikian, alamat `localhost:9870`, `localhost:8088`, `localhost:8080`, dan `localhost:8081` adalah alamat pemantauan dari komputer host; sedangkan `namenode:8020` dan `spark-master:7077` dipakai untuk komunikasi internal container.
 
 ### 5. Memasukkan Dataset ke HDFS
 
@@ -183,11 +182,13 @@ MapReduce digunakan untuk menghitung jumlah laporan berdasarkan jenis keluhan (*
 
 **a. Menyiapkan Python pada NodeManager**
 
-Image Hadoop yang digunakan belum menyediakan Python. Oleh karena itu, Python perlu dipasang pada container NodeManager:
+Image Hadoop yang digunakan tidak menyediakan Python 3 secara bawaan. Pada implementasi proyek, Python 3.6 dicoba dipasang pada container NodeManager dengan perintah berikut:
 
 ```bash
 docker compose exec -u root nodemanager bash -c "yum install -y --disablerepo=base,updates,extras python36 && ln -sf /usr/bin/python3.6 /usr/bin/python3"
 ```
+
+Ketersediaan paket bergantung pada repositori jaringan di dalam container. Jika instalasi gagal karena repositori atau DNS tidak dapat diakses, perintah tersebut perlu ditangani terlebih dahulu sebelum job Streaming dijalankan.
 
 **b. Menyiapkan file Mapper dan Reducer**
 
@@ -229,6 +230,8 @@ docker compose exec namenode hdfs dfs -cat /user/hadoop/output_mr/part-00000
 
 ### 7. Menjalankan Apache Spark
 
+Spark berjalan sebagai klaster **standalone** yang terdiri dari satu master dan satu worker, pada jaringan Docker yang sama dengan Hadoop. Spark membaca dan menulis HDFS melalui `hdfs://namenode:8020`; alamat tersebut adalah nama layanan internal Docker, bukan `localhost`. Spark Master menerima koneksi pada `spark://spark-master:7077`, sedangkan antarmuka pemantauannya dibuka melalui `http://localhost:8080` dan worker melalui `http://localhost:8081`.
+
 Spark digunakan untuk membersihkan data, melakukan analisis menggunakan Spark SQL dan DataFrame, serta menjalankan algoritma K-Means melalui Spark MLlib.
 
 Jalankan script analisis menggunakan perintah:
@@ -245,7 +248,7 @@ Hasil pemrosesan disimpan pada lokasi berikut:
 
 | Hasil | Lokasi HDFS |
 |---|---|
-| Data bersih | `/user/hadoop/clean/nyc311_clean_parquet` |
+| Data bersih | `/user/hadoop/clean/nyc311_clean_parquet` (Parquet, sekitar 122 MB dan 200 berkas) |
 | Analisis 1: Jenis keluhan | `/user/hadoop/output/hasil_1_top_keluhan_parquet` |
 | Analisis 2: Kinerja wilayah | `/user/hadoop/output/hasil_2_kinerja_borough_parquet` |
 | Analisis 3: Kanal dan instansi | `/user/hadoop/output/hasil_3_kanal_instansi_parquet` |
@@ -260,6 +263,8 @@ Jalankan perintah berikut:
 ```bash
 docker compose exec namenode sh -c "mkdir -p /data/hasil_spark && hdfs dfs -get '/user/hadoop/output/hasil_*' /data/hasil_spark/ && hdfs dfs -get /user/hadoop/clean/nyc311_clean_parquet /data/hasil_spark/"
 ```
+
+Perintah dijalankan melalui container NameNode. Karena folder lokal `./data` dipasang ke container tersebut sebagai `/data`, hasil yang disalin ke `/data/hasil_spark/` di dalam container akan tersedia pada folder lokal proyek `data/hasil_spark/`.
 
 Setelah proses selesai, hasil pemrosesan akan tersedia di folder:
 
@@ -293,6 +298,7 @@ Berdasarkan hasil pemrosesan dan analisis, diperoleh beberapa hasil utama:
 
 - Dataset mentah terdiri dari 1.430.226 laporan dengan ukuran sekitar 511,3 MB.
 - Proses pembersihan menghasilkan 1.385.539 laporan.
+- Data bersih disimpan dalam format Parquet di HDFS dengan ukuran sekitar 122 MB (sekitar 200 berkas), dibandingkan CSV mentah sekitar 511,3 MB.
 - Jenis keluhan terbanyak pada data bersih adalah **Illegal Parking**, dengan 220.201 laporan.
 - Waktu pelaporan paling ramai berada pada pukul 09.00–11.00.
 - Bulan Mei menjadi bulan dengan jumlah laporan terbanyak pada periode pengamatan.
@@ -320,7 +326,7 @@ docker compose logs
 
 **2. HDFS belum siap**
 
-Jika muncul pesan `Connection refused` ke `namenode:8020`, tunggu beberapa saat hingga NameNode dan DataNode selesai berjalan. Periksa kembali halaman HDFS dan pastikan Live Nodes bernilai 1.
+Jika muncul pesan `Connection refused` ke `namenode:8020`, berarti layanan HDFS di dalam jaringan Docker belum siap atau belum dapat dijangkau. Tunggu hingga NameNode dan DataNode selesai berjalan, lalu periksa `http://localhost:9870` dari browser komputer host dan pastikan **Live Nodes = 1**. Jangan mengganti `namenode:8020` dengan `localhost:8020` pada konfigurasi antarkontainer.
 
 **3. Dataset tidak ditemukan**
 
