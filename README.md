@@ -1,90 +1,121 @@
-# Proyek UAS Analisis Big Data
-## Analisis Pola Keluhan dan Kinerja Penyelesaian Layanan Publik NYC 311 (Januari–Juni 2023) dengan Docker, Hadoop, dan Spark
+# Analisis Pola Keluhan dan Kinerja Penyelesaian Layanan Publik NYC 311
 
-### 1. Deskripsi Proyek
+Proyek UAS Analisis Big Data mengenai pola keluhan dan kinerja penyelesaian layanan publik New York City (NYC) 311 selama Januari–Juni 2023. Proyek ini menggunakan klaster Hadoop dan Apache Spark yang dijalankan melalui Docker Compose untuk melakukan penyimpanan, pemrosesan, analisis, dan visualisasi data.
 
-Proyek ini merupakan implementasi pipeline Big Data end-to-end untuk menganalisis data keluhan layanan publik NYC 311 periode Januari–Juni 2023. Seluruh proses pengolahan data dijalankan menggunakan Docker Compose, Apache Hadoop, dan Apache Spark.
+## Deskripsi Proyek
 
-Data NYC 311 dimasukkan ke HDFS, kemudian diproses menggunakan MapReduce dan Apache Spark. Spark digunakan untuk melakukan pembersihan data, analisis menggunakan DataFrame dan Spark SQL, serta pengelompokan data menggunakan algoritma K-Means dari MLlib. Hasil pengolahan disimpan dalam format Parquet dan divisualisasikan menggunakan notebook Python.
+NYC 311 merupakan layanan yang digunakan masyarakat New York untuk melaporkan berbagai permasalahan dan keluhan terkait layanan publik. Dataset yang digunakan berisi laporan keluhan masyarakat selama Januari hingga Juni 2023.
 
-Pertanyaan bisnis yang ingin dijawab:
-1. Jenis keluhan apa yang paling sering dilaporkan, dan kapan waktu pelaporan paling ramai berdasarkan bulan dan jam?
-2. Instansi dan wilayah mana yang memiliki waktu penyelesaian keluhan paling lama?
-3. Melalui kanal apa masyarakat paling sering menyampaikan keluhan, dan apakah terdapat perbedaan pada setiap wilayah?
+Proyek ini bertujuan untuk menganalisis:
 
-### 2. Teknologi yang Digunakan
+1. Jenis keluhan yang paling banyak dilaporkan serta waktu pelaporan yang paling ramai.
+2. Kinerja penyelesaian laporan berdasarkan wilayah (*borough*) dan instansi.
+3. Perbedaan penggunaan kanal pelaporan berdasarkan wilayah.
+4. Persebaran geografis laporan keluhan menggunakan algoritma K-Means.
 
-- Docker dan Docker Compose
-- Apache Hadoop 3.4.2 (HDFS, YARN, dan MapReduce)
-- Apache Spark 3.5.9 (PySpark)
-- Hadoop Streaming
-- Parquet
-- Python (pandas, pyarrow, matplotlib, seaborn)
+Pemrosesan dilakukan menggunakan Hadoop Distributed File System (HDFS), Hadoop MapReduce, Apache Spark, Spark SQL, dan Spark MLlib. Hasil pemrosesan kemudian disimpan dalam format Parquet dan digunakan untuk membuat visualisasi.
 
-### 3. Struktur Folder
+## Teknologi yang Digunakan
+
+| Teknologi | Fungsi |
+|---|---|
+| Docker dan Docker Compose | Menjalankan seluruh komponen dalam container. |
+| Hadoop 3.4.2 | Infrastruktur pemrosesan dan penyimpanan data terdistribusi. |
+| HDFS | Menyimpan dataset mentah, data bersih, dan hasil analisis. |
+| YARN | Mengatur sumber daya dan menjalankan job MapReduce. |
+| Hadoop Streaming | Menjalankan proses MapReduce menggunakan Python. |
+| Apache Spark 3.5.9 | Melakukan pembersihan dan analisis data. |
+| Spark SQL | Melakukan analisis menggunakan query SQL. |
+| Spark MLlib | Melakukan pengelompokan lokasi menggunakan K-Means. |
+| Python | Bahasa pemrograman untuk pemrosesan dan visualisasi data. |
+| Pandas | Mengolah hasil data untuk visualisasi. |
+| Matplotlib dan Seaborn | Membuat grafik dan visualisasi. |
+| Jupyter Notebook | Menjalankan notebook visualisasi. |
+
+## Struktur Folder
 
 ```text
-proyek-uas/
-├── data/
-│   ├── nyc311.csv              # Dataset NYC 311 (511 MB)
-│   └── hasil_spark/            # Hasil pemrosesan Spark dalam format Parquet
+UAS_BigData_Kelompok5/
 │
-├── grafik/                     # Gambar hasil visualisasi
+├── data/
+│   ├── nyc311.csv
+│   └── hasil_spark/
+│
+├── grafik/
 │
 ├── jobs/
-│   ├── analisis_nyc311.py      # Pembersihan, analisis, dan K-Means menggunakan PySpark
-│   ├── mapper.py               # Mapper untuk menghitung jenis keluhan
-│   └── reducer.py              # Reducer untuk menjumlahkan jumlah keluhan
+│   ├── analisis_nyc311.py
+│   ├── mapper.py
+│   └── reducer.py
 │
-├── .gitattributes
 ├── .gitignore
+├── config
+├── docker-compose.yml
 ├── README.md
-├── config                      # Konfigurasi Hadoop
-├── docker-compose.yml          # Konfigurasi container Hadoop dan Spark
-└── visualisasi_nyc311.ipynb    # Notebook visualisasi hasil analisis
+└── visualisasi_nyc311.ipynb
 ```
 
-### 4. Persyaratan Sistem
+Keterangan:
+- `data/nyc311.csv`: Dataset utama yang digunakan dalam proyek. File ini diunduh secara terpisah dan tidak disimpan di GitHub karena ukurannya besar.
+- `data/hasil_spark/`: Folder untuk menyimpan hasil pemrosesan Spark dalam format Parquet yang digunakan untuk visualisasi.
+- `grafik/`: Menyimpan gambar hasil visualisasi.
+- `jobs/analisis_nyc311.py`: Script PySpark untuk pembersihan data, analisis, dan K-Means.
+- `jobs/mapper.py`: Script Mapper untuk proses Hadoop MapReduce.
+- `jobs/reducer.py`: Script Reducer untuk proses Hadoop MapReduce.
+- `config`: Berisi konfigurasi lingkungan Hadoop.
+- `docker-compose.yml`: Konfigurasi enam container Hadoop dan Spark.
+- `visualisasi_nyc311.ipynb`: Notebook untuk membuat visualisasi hasil analisis.
 
-Sebelum menjalankan proyek, pastikan perangkat telah memiliki:
+## Persyaratan
 
-- Docker Desktop dengan WSL 2 untuk Windows.
-- Git dan Git LFS.
-- RAM minimal 8 GB.
-- Ruang penyimpanan kosong minimal 20 GB.
-- Koneksi internet untuk mengunduh image Docker dan dataset.
-- Python 3 dengan library pandas, pyarrow, matplotlib, dan seaborn untuk menjalankan visualisasi.
+Sebelum menjalankan proyek, pastikan perangkat sudah memiliki:
 
-**Catatan dataset:** File `data/nyc311.csv` dikelola menggunakan Git LFS karena ukuran file sekitar 511 MB. Pastikan Git LFS telah terpasang agar dataset dapat diunduh ketika melakukan clone repository.
+1. Windows dengan WSL 2 atau sistem operasi yang mendukung Docker.
+2. Docker Desktop.
+3. Docker Compose.
+4. Visual Studio Code atau Jupyter Notebook.
+5. Python 3.
+6. RAM yang memadai untuk menjalankan container Hadoop dan Spark.
 
-### 5. Cara Menjalankan Proyek
+Pastikan Docker Desktop sudah berjalan sebelum menjalankan perintah Docker Compose.
 
-Seluruh perintah dijalankan melalui terminal pada direktori utama proyek.
+## Cara Menjalankan Proyek
 
-**Langkah 1. Clone Repository**
+### 1. Clone Repository
+
+Unduh repository dari GitHub menggunakan perintah:
 
 ```bash
-git clone https://github.com/keziiuy/proyek-uas.git
-cd proyek-uas
+git clone https://github.com/keziiuy/UAS_BigData_Kelompok5.git
 ```
 
-Pastikan file dataset tersedia:
+Masuk ke folder proyek:
 
 ```bash
-ls data
+cd UAS_BigData_Kelompok5
 ```
 
-Pada Windows PowerShell, gunakan:
+### 2. Download Dataset
 
-```powershell
-Get-ChildItem data
+Dataset tidak disertakan langsung dalam repository GitHub karena ukuran file sekitar 511,3 MB.
+
+Unduh dataset melalui tautan Google Drive berikut:
+
+[Download Dataset NYC 311 (Google Drive)](https://drive.google.com/file/d/1m4Ra9cz9HDpcI_aycInDP9g8X__BO8zU/view?usp=drive_link)
+
+Setelah berhasil diunduh, letakkan file `nyc311.csv` ke dalam folder `data/`.
+
+Pastikan susunan folder menjadi:
+
+```text
+data/
+├── nyc311.csv
+└── hasil_spark/
 ```
 
-Pastikan terdapat file `nyc311.csv` di dalam folder `data`.
+### 3. Menjalankan Docker Compose
 
-**Langkah 2. Menyalakan Klaster Hadoop dan Spark**
-
-Jalankan Docker Compose:
+Pastikan Docker Desktop sudah aktif. Jalankan seluruh container menggunakan:
 
 ```bash
 docker compose up -d
@@ -96,17 +127,33 @@ Periksa status container:
 docker compose ps
 ```
 
-Pastikan seluruh container berjalan dengan status yang sesuai.
+Proyek menggunakan enam container, yaitu:
 
-Tunggu sekitar satu menit, kemudian akses layanan melalui browser:
+- `namenode`
+- `datanode`
+- `resourcemanager`
+- `nodemanager`
+- `spark-master`
+- `spark-worker`
 
-- HDFS NameNode: http://localhost:9870
-- YARN ResourceManager: http://localhost:8088
-- Spark Master: http://localhost:8080
+Pastikan seluruh container berjalan dengan status `running`.
 
-**Langkah 3. Memasukkan Dataset ke HDFS**
+### 4. Memeriksa Hadoop dan Spark
 
-Buat direktori untuk menyimpan dataset mentah:
+Buka alamat berikut melalui browser untuk memeriksa layanan:
+
+| Layanan | Alamat |
+|---|---|
+| HDFS NameNode | http://localhost:9870 |
+| YARN ResourceManager | http://localhost:8088 |
+| Spark Master | http://localhost:8080 |
+| Spark Worker | http://localhost:8081 |
+
+Pada halaman HDFS, pastikan bagian **Live Nodes** menunjukkan nilai 1.
+
+### 5. Memasukkan Dataset ke HDFS
+
+Buat folder untuk menyimpan dataset mentah:
 
 ```bash
 docker compose exec namenode hdfs dfs -mkdir -p /user/hadoop/raw
@@ -124,133 +171,204 @@ Periksa apakah dataset berhasil dimasukkan:
 docker compose exec namenode hdfs dfs -ls -h /user/hadoop/raw
 ```
 
-Ukuran dataset yang diharapkan sekitar 511 MB.
+Dataset akan tersimpan pada lokasi:
 
-**Langkah 4. Menjalankan Job MapReduce**
+```text
+/user/hadoop/raw/nyc311.csv
+```
 
-Proses MapReduce digunakan untuk menghitung jumlah laporan berdasarkan jenis keluhan (*Complaint Type*).
+### 6. Menjalankan Hadoop MapReduce
 
-File yang digunakan:
-- `jobs/mapper.py`: Membaca setiap baris dataset, mengambil nilai pada kolom Complaint Type (indeks ke-5), kemudian menghasilkan pasangan kategori keluhan dan nilai 1.
-- `jobs/reducer.py`: Menjumlahkan seluruh nilai berdasarkan kategori keluhan sehingga menghasilkan jumlah laporan untuk setiap jenis keluhan.
+MapReduce digunakan untuk menghitung jumlah laporan berdasarkan jenis keluhan (*complaint_type*) pada dataset mentah.
 
-Proses dijalankan menggunakan Hadoop Streaming dengan file mapper dan reducer tersebut.
+**a. Menyiapkan Python pada NodeManager**
 
-Hasil penghitungan disimpan di HDFS pada direktori output MapReduce.
+Image Hadoop yang digunakan belum menyediakan Python. Oleh karena itu, Python perlu dipasang pada container NodeManager:
 
-**Catatan:** Perintah Hadoop Streaming perlu disesuaikan dengan lokasi Hadoop Streaming JAR dan lokasi mount folder `jobs` pada konfigurasi Docker Compose.
+```bash
+docker compose exec -u root nodemanager bash -c "yum install -y --disablerepo=base,updates,extras python36 && ln -sf /usr/bin/python3.6 /usr/bin/python3"
+```
 
-**Langkah 5. Menjalankan Job Apache Spark**
+**b. Menyiapkan file Mapper dan Reducer**
 
-Jalankan proses analisis menggunakan Spark:
+Folder `jobs/` pada komputer terhubung ke container NameNode melalui `/opt/jobs`. Salin kedua file ke `/tmp` agar sesuai dengan lokasi file pada perintah Hadoop Streaming:
+
+```bash
+docker compose exec namenode cp /opt/jobs/mapper.py /tmp/mapper.py
+docker compose exec namenode cp /opt/jobs/reducer.py /tmp/reducer.py
+```
+
+**c. Menjalankan Hadoop Streaming**
+
+Jalankan perintah berikut:
+
+```bash
+docker compose exec namenode hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.2.jar \
+-files /tmp/mapper.py,/tmp/reducer.py \
+-mapper "python mapper.py" \
+-reducer "python reducer.py" \
+-input /user/hadoop/raw/nyc311.csv \
+-output /user/hadoop/output_mr
+```
+
+Perintah tersebut menjalankan proses Mapper dan Reducer menggunakan Hadoop Streaming. Mapper membaca jenis keluhan dari dataset, sedangkan Reducer menjumlahkan laporan untuk setiap jenis keluhan.
+
+Periksa hasil MapReduce:
+
+```bash
+docker compose exec namenode hdfs dfs -ls /user/hadoop/output_mr
+```
+
+Untuk melihat hasil perhitungan:
+
+```bash
+docker compose exec namenode hdfs dfs -cat /user/hadoop/output_mr/part-00000
+```
+
+**Catatan:** Jika perintah `python` tidak ditemukan pada NodeManager, periksa ketersediaan perintah Python di container. Sesuaikan pemanggilan Mapper dan Reducer menjadi `python3 mapper.py` dan `python3 reducer.py` apabila diperlukan.
+
+### 7. Menjalankan Apache Spark
+
+Spark digunakan untuk membersihkan data, melakukan analisis menggunakan Spark SQL dan DataFrame, serta menjalankan algoritma K-Means melalui Spark MLlib.
+
+Jalankan script analisis menggunakan perintah:
 
 ```bash
 docker compose exec spark-master /opt/spark/bin/spark-submit \
-  --master spark://spark-master:7077 \
-  /opt/jobs/analisis_nyc311.py
+--master spark://spark-master:7077 \
+/opt/jobs/analisis_nyc311.py
 ```
 
-Proses ini meliputi:
-- Pembersihan data.
-- Analisis menggunakan Spark DataFrame.
-- Analisis menggunakan Spark SQL.
-- Pengelompokan data menggunakan algoritma K-Means.
-- Penyimpanan hasil analisis dalam format Parquet di HDFS.
+Script akan membaca dataset dari HDFS, melakukan pembersihan data, menjalankan analisis, dan menyimpan hasilnya kembali ke HDFS dalam format Parquet.
 
-Pantau proses Spark melalui:
+Hasil pemrosesan disimpan pada lokasi berikut:
 
-http://localhost:8080
+| Hasil | Lokasi HDFS |
+|---|---|
+| Data bersih | `/user/hadoop/clean/nyc311_clean_parquet` |
+| Analisis 1: Jenis keluhan | `/user/hadoop/output/hasil_1_top_keluhan_parquet` |
+| Analisis 2: Kinerja wilayah | `/user/hadoop/output/hasil_2_kinerja_borough_parquet` |
+| Analisis 3: Kanal dan instansi | `/user/hadoop/output/hasil_3_kanal_instansi_parquet` |
+| Analisis 4: K-Means | `/user/hadoop/output/hasil_4_ml_kmeans_parquet` |
 
-Hasil yang diharapkan:
-- Total baris data bersih: **1.385.539** dari 1.430.226 baris data mentah.
-- Jenis keluhan paling banyak: **Illegal Parking** sebanyak 220.201 laporan.
+### 8. Menyalin Hasil Spark ke Folder Lokal
 
-**Langkah 6. Mengambil Hasil Pemrosesan dari HDFS**
+Agar hasil analisis dapat digunakan pada notebook visualisasi, salin data Parquet dari HDFS ke folder lokal `data/hasil_spark/`.
 
-Salin hasil pemrosesan dari HDFS ke dalam container NameNode:
+Jalankan perintah berikut:
 
 ```bash
 docker compose exec namenode sh -c "mkdir -p /data/hasil_spark && hdfs dfs -get '/user/hadoop/output/hasil_*' /data/hasil_spark/ && hdfs dfs -get /user/hadoop/clean/nyc311_clean_parquet /data/hasil_spark/"
 ```
 
-Hasil Parquet digunakan sebagai sumber data untuk proses visualisasi.
-
-**Langkah 7. Menjalankan Visualisasi**
-
-Buka file:
+Setelah proses selesai, hasil pemrosesan akan tersedia di folder:
 
 ```text
-visualisasi_nyc311.ipynb
+data/hasil_spark/
 ```
 
-Jalankan notebook menggunakan VS Code atau Jupyter Notebook.
+### 9. Menjalankan Visualisasi
 
-Pastikan library Python yang diperlukan telah terpasang:
+Visualisasi dilakukan menggunakan notebook `visualisasi_nyc311.ipynb`.
+
+Pasang library Python yang diperlukan:
 
 ```bash
 pip install pandas pyarrow matplotlib seaborn
 ```
 
-Jalankan seluruh sel notebook secara berurutan untuk menghasilkan visualisasi dari hasil analisis Spark.
+Selanjutnya:
 
-Grafik yang dihasilkan akan disimpan pada folder `grafik/`.
+1. Buka folder proyek menggunakan Visual Studio Code.
+2. Buka file `visualisasi_nyc311.ipynb`.
+3. Pilih kernel Python yang sudah memiliki library yang diperlukan.
+4. Pastikan folder `data/hasil_spark/` sudah berisi hasil pemrosesan Spark.
+5. Jalankan seluruh cell notebook secara berurutan.
 
-### 6. Dataset
+Notebook digunakan untuk membuat visualisasi berdasarkan hasil analisis, termasuk distribusi jenis keluhan, waktu pelaporan, kinerja penyelesaian, kanal pelaporan, dan persebaran geografis menggunakan hasil K-Means.
 
-**Nama Dataset:** 311 Service Requests from 2020 to Present
+## Hasil Proyek
 
-**Sumber Dataset:** NYC Open Data
+Berdasarkan hasil pemrosesan dan analisis, diperoleh beberapa hasil utama:
 
-https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data
+- Dataset mentah terdiri dari 1.430.226 laporan dengan ukuran sekitar 511,3 MB.
+- Proses pembersihan menghasilkan 1.385.539 laporan.
+- Jenis keluhan terbanyak pada data bersih adalah **Illegal Parking**, dengan 220.201 laporan.
+- Waktu pelaporan paling ramai berada pada pukul 09.00–11.00.
+- Bulan Mei menjadi bulan dengan jumlah laporan terbanyak pada periode pengamatan.
+- Manhattan memiliki rata-rata waktu penyelesaian paling lama dibandingkan wilayah lainnya.
+- Kanal pelaporan melalui situs web menjadi kanal yang paling banyak digunakan.
+- K-Means digunakan untuk mengelompokkan persebaran geografis laporan menjadi lima klaster.
 
-Informasi dataset:
-- Periode data: 1 Januari 2023 – 30 Juni 2023.
-- Jumlah data mentah: 1.430.226 baris.
-- Jumlah kolom: 15.
-- Ukuran file: sekitar 511 MB.
-- Format: CSV.
-- Lisensi: NYC Open Data Terms of Use.
-- Tanggal unduh: 1 Desember 2026.
+## Troubleshooting
 
-Dataset telah disediakan pada folder `data/` dengan nama `nyc311.csv` dan dikelola menggunakan Git LFS.
+Beberapa kendala yang mungkin muncul ketika menjalankan proyek:
 
-Kolom yang digunakan dalam dataset:
+**1. Container tidak berjalan**
 
-`unique_key, created_date, closed_date, agency, agency_name, complaint_type, descriptor, location_type, incident_zip, status, resolution_description, borough, open_data_channel_type, latitude, longitude`
+Periksa status container:
 
-Data tersedia untuk umum dan digunakan untuk keperluan analisis. Dataset tidak menyertakan identitas pelapor.
+```bash
+docker compose ps
+```
 
-### 7. Pemecahan Masalah
+Jika diperlukan, lihat log container:
 
-| Permasalahan | Solusi |
-|---|---|
-| Connection refused ke NameNode:8020 | Tunggu NameNode selesai menyala dan periksa Live Nodes di port 9870. |
-| Folder HDFS kosong setelah restart | Ulangi proses memasukkan dataset ke HDFS. |
-| Live Nodes = 0 | Periksa log DataNode menggunakan `docker compose logs datanode`. |
-| Container berhenti sendiri | Periksa alokasi memori WSL dan Docker. |
-| Permission denied saat Spark menulis ke HDFS | Pastikan konfigurasi pengguna Hadoop pada service Spark sudah benar. |
-| Port already allocated | Ganti port pada konfigurasi Docker Compose. |
-| Dataset tidak tersedia setelah clone | Pastikan Git LFS sudah terpasang dan jalankan `git lfs pull`. |
+```bash
+docker compose logs
+```
 
-### 8. Menghentikan dan Menyalakan Kembali Container
+**2. HDFS belum siap**
 
-Menghentikan container tanpa menghapus data:
+Jika muncul pesan `Connection refused` ke `namenode:8020`, tunggu beberapa saat hingga NameNode dan DataNode selesai berjalan. Periksa kembali halaman HDFS dan pastikan Live Nodes bernilai 1.
+
+**3. Dataset tidak ditemukan**
+
+Pastikan file `nyc311.csv` sudah berada di dalam folder `data/` dan nama file sudah sesuai.
+
+**4. Python tidak ditemukan pada container Hadoop**
+
+Pasang Python pada NodeManager menggunakan perintah instalasi pada bagian Hadoop MapReduce.
+
+**5. Job MapReduce gagal karena direktori output sudah tersedia**
+
+Hadoop tidak dapat menulis hasil ke direktori output yang sudah ada. Hapus direktori output sebelumnya sebelum menjalankan ulang:
+
+```bash
+docker compose exec namenode hdfs dfs -rm -r /user/hadoop/output_mr
+```
+
+**6. Hasil Spark tidak ditemukan**
+
+Pastikan proses `spark-submit` sudah selesai tanpa error. Periksa lokasi hasil pada HDFS sebelum menyalinnya ke folder lokal.
+
+**7. Library Python belum tersedia**
+
+Pasang library yang dibutuhkan menggunakan perintah `pip install` pada bagian visualisasi.
+
+## Menghentikan Docker Compose
+
+Untuk menghentikan seluruh container tanpa menghapus container:
 
 ```bash
 docker compose stop
 ```
 
-Menyalakan kembali container:
+Untuk menjalankan kembali container:
 
 ```bash
 docker compose start
 ```
 
-**Perhatian:** Hindari menjalankan `docker compose down -v` karena perintah tersebut dapat menghapus volume yang menyimpan data HDFS. Jika volume dihapus, proses pemasukan dataset ke HDFS perlu dilakukan kembali.
+Untuk menghentikan sekaligus menghapus container dan jaringan yang dibuat Docker Compose:
 
-### 9. Anggota Kelompok
+```bash
+docker compose down
+```
 
-**Kelompok 5 – Kelas 2023**
+**Catatan:** Data yang tersimpan di HDFS dapat hilang ketika container dihapus, bergantung pada konfigurasi penyimpanan yang digunakan. Simpan dataset asli di folder `data/` agar dapat dimasukkan kembali ke HDFS.
+
+## Anggota Kelompok
 
 | Nama | NIM |
 |---|---|
@@ -258,3 +376,7 @@ docker compose start
 | Citra Ardhia Intan Nurhapsari | 23031554129 |
 | Al-Zahra Mayluna | 23031554075 |
 | Kezia Joice Cicilia Sibarani | 23031554191 |
+
+## Repository
+
+GitHub: [UAS_BigData_Kelompok5](https://github.com/keziiuy/UAS_BigData_Kelompok5)
